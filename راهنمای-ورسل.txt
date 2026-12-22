@@ -1,0 +1,72 @@
+راهنمای نصب «راهنمای چابهار» روی Vercel
+=======================================
+
+۱) کد را روی گیت‌هاب بگذارید
+   در github.com یک مخزن خصوصی (Private) بسازید. در پوشه‌ی پروژه:
+      git init
+      git add .
+      git commit -m "first version"
+      git branch -M main
+      git remote add origin آدرس-مخزن
+      git push -u origin main
+   فایل .env.local هیچ‌وقت به گیت‌هاب نمی‌رود (در .gitignore هست).
+
+۲) پروژه را در Vercel بسازید
+   vercel.com ‹ Add New ‹ Project ‹ مخزن را انتخاب کنید.
+   هنوز Deploy نزنید؛ اگر زدید و خطا داد مشکلی نیست، بعد از قدم ۴ دوباره بزنید.
+
+۳) متغیرها (Settings ‹ Environment Variables)
+      AUTH_SECRET            رمز تصادفی. با این دستور بسازید:
+                             node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      ADMIN_PHONE            شماره موبایل شما، مثل 09123456789
+      ADMIN_PASSWORD         رمز قوی، دست‌کم ۱۰ کاراکتر
+      NEXT_PUBLIC_SITE_URL   آدرس سایت بدون / آخر، مثل https://example.com
+      CRON_SECRET            هر متن تصادفی (پاک‌سازی روزانه)
+      SEED_DEMO              false اگر داده‌ی نمونه نمی‌خواهید
+   AUTH_SECRET را بعداً عوض نکنید: همه خارج می‌شوند و کلید پیامک و درگاه باید دوباره وارد شود.
+
+۴) دیتابیس و فضای عکس (تب Storage)
+      Create ‹ Neon (Postgres) ‹ منطقه Frankfurt ‹ Connect
+      Create ‹ Blob ‹ دسترسی Public ‹ Connect
+   متغیرهای DATABASE_URL و BLOB خودکار اضافه می‌شوند.
+
+۵) Deploy
+   موقع بیلد، جدول‌ها، ادمین و داده‌ی نمونه خودکار ساخته می‌شوند.
+   ورود ادمین:  آدرس-سایت/fa/login
+   اگر چیزی کم باشد، لاگ بیلد دقیق می‌گوید کدام متغیر.
+
+۶) دامنه
+   Settings ‹ Domains ‹ دامنه‌ی خودتان. سپس NEXT_PUBLIC_SITE_URL را همان بگذارید و Redeploy کنید.
+
+کار با پنل
+   - اطلاعات شما در «درباره ما»: تنظیمات ‹ اطلاعات توسعه‌دهنده
+   - شهرهای دیگر: شهرها ‹ ویرایش ‹ موقعیت دقیق ‹ فعال
+   - پیامک: تنظیمات ‹ سرویس پیامک، بعد تیک «تایید شماره با پیامک»
+   - پرداخت: تنظیمات ‹ درگاه‌ها (اول حالت آزمایشی)، بعد تیک «پرداخت آنلاین»
+     آدرس بازگشت:  آدرس-سایت/api/payments/callback/aqayepardakht  یا  .../irandargah
+
+اجرای محلی
+   Node.js 22 یا بالاتر و یک PostgreSQL لازم است (می‌توانید از دیتابیس Neon جدا برای تست استفاده کنید).
+      npm install
+      copy .env.example .env.local      (مک/لینوکس: cp)
+      npm run db:setup
+      npm run dev
+   بدون Blob، عکس‌ها در پوشه‌ی .uploads ذخیره می‌شوند.
+
+تست
+   برای اجرای محلی با npm run start روی http، در .env.local بگذارید:
+      COOKIE_SECURE=false
+      AUTH_RATE_PER_MIN=200
+      WRITE_RATE_PER_MIN=1000
+      SEED_DEMO=true
+   سپس:  ADMIN_PHONE=... ADMIN_PASSWORD=... bash scripts/smoke-test.sh
+   این تست داده‌ی آزمایشی می‌سازد؛ روی سایت اصلی اجرا نکنید.
+
+پشتیبان
+   Neon بازگشت به گذشته دارد (مدتش به پلن بستگی دارد). پشتیبان جدا:
+      pg_dump "DATABASE_URL" -Fc -f backup.dump
+
+رفع اشکال
+   - AUTH_SECRET is missing / DATABASE_URL is missing: قدم ۳ یا ۴ انجام نشده.
+   - storage_not_configured موقع آپلود: Blob وصل نیست؛ وصل کنید و Redeploy بزنید.
+   - خطای ۴۲۹: محدودیت ضدحمله؛ ۱۰ رمز اشتباه، حساب را ۱۵ دقیقه نگه می‌دارد.

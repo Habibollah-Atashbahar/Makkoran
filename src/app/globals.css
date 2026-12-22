@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+/*
+ * Palette (3 colours of the Chabahar shore):
+ *  sea  - light sea blue          #7EC4DB  (deep tone #2C7A96 for readable text & buttons)
+ *  foam - wave-foam white/grey    #F3F5F4  (backgrounds, borders)  -> "sand-*" tokens
+ *  sun  - beach sand yellow       #E8D4A2  (highlights)
+ *  mars - muted red, ONLY for errors / delete actions
+ */
+@theme {
+  --color-sea-50: #eef7fa;
+  --color-sea-100: #dcf0f6;
+  --color-sea-200: #bfe3ee;
+  --color-sea-300: #7ec4db;
+  --color-sea-500: #2c7a96;
+  --color-sea-600: #24677f;
+  --color-sea-700: #1d5468;
+  --color-sea-900: #163f4d;
+  --color-sun-100: #f7efdb;
+  --color-sun-300: #efe0bb;
+  --color-sun-500: #e8d4a2;
+  --color-sun-600: #8a6d33;
+  --color-mars-100: #f6dfdd;
+  --color-mars-500: #c0504d;
+  --color-mars-600: #a3403d;
+  --color-sand-50: #f3f5f4;
+  --color-sand-100: #eaeeed;
+  --color-sand-200: #dde3e2;
+  --color-sand-300: #c9d2d1;
+  --color-ink: #1f3540;
+  --font-sans: var(--font-fa), var(--font-latin), Tahoma, system-ui, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-sand-50 text-ink antialiased;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+  }
+  ::selection {
+    @apply bg-sea-200 text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sea-500);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+@utility card {
+  @apply rounded-[var(--radius-card)] bg-white shadow-[0_1px_2px_rgba(4,41,58,.06),0_8px_24px_-12px_rgba(4,41,58,.18)];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-sea-500 text-white hover:bg-sea-600 active:bg-sea-700;
+}
+@utility btn-sun {
+  @apply btn bg-sun-500 text-ink hover:bg-sun-600;
+}
+@utility btn-mars {
+  @apply btn bg-mars-500 text-white hover:bg-mars-600;
+}
+@utility btn-ghost {
+  @apply btn bg-transparent text-sea-700 hover:bg-sea-50;
+}
+@utility btn-outline {
+  @apply btn border border-sea-200 bg-white text-sea-700 hover:border-sea-500 hover:bg-sea-50;
+}
+@utility btn-sm {
+  @apply px-3 py-1.5 text-xs;
+}
+@utility field {
+  @apply w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40
+    transition focus:border-sea-500 focus:ring-2 focus:ring-sea-100 focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink/80;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white px-3.5 py-1.5 text-sm whitespace-nowrap
+    text-ink/80 transition hover:border-sea-500 hover:text-sea-700;
+}
+@utility chip-active {
+  @apply border-sea-500 bg-sea-500 text-white hover:text-white;
+}
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+@utility section-title {
+  @apply text-2xl font-extrabold tracking-tight text-sea-900 sm:text-3xl;
+}
+@utility prose-text {
+  @apply leading-8 whitespace-pre-line text-ink/85;
+}
+
+/* Wave divider used under heroes */
+.wave-bottom {
+  -webkit-mask: radial-gradient(60px 22px at 50% 0, #0000 98%, #000) 50% 0/120px 100%;
+  mask: radial-gradient(60px 22px at 50% 0, #0000 98%, #000) 50% 0/120px 100%;
+}
+
+/* Leaflet tweaks */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 0;
+}
+.cg-marker {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.cg-marker > span {
+  transform: rotate(45deg);
+  font-size: 16px;
+  line-height: 1;
+}
+.cg-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #2c7a96;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(126, 196, 219, 0.45);
+}
+.leaflet-popup-content {
+  margin: 10px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- hero ---------- */
+@keyframes cg-drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes cg-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+.hero-wave-1 {
+  animation: cg-drift 26s linear infinite;
+}
+.hero-wave-2 {
+  animation: cg-drift 18s linear infinite reverse;
+}
+.hero-boat {
+  animation: cg-bob 6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+/* sections rise gently while scrolling - only where the browser can do it without JavaScript */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes cg-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+    }
+    .reveal {
+      animation: cg-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+.skip-link {
+  position: fixed;
+  inset-block-start: -4rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  border-radius: 0.75rem;
+  background: var(--color-sea-700);
+  color: #fff;
+  padding: 0.6rem 1rem;
+}
+.skip-link:focus {
+  inset-block-start: 0.75rem;
+}
